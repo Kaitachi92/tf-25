@@ -84,8 +84,8 @@ services:
       - postgres-container
       - rabbitmq-container
 
-  #NODE WEBSOCKET
-  nodewebsocket-container:
+  #NODE WEBSOCKET - SALA AULA
+  nodewebsocket-sala-aula-container:
     build:
       context: .
       dockerfile: docker/node24-websocket/Dockerfile.dev
@@ -97,13 +97,38 @@ services:
       - nodemodules-project-volume:/app/node_modules
     ports:
       - "8081:8081"
-      - "3001:3001"
     restart: unless-stopped
     networks:
       - app-network
     depends_on:
       - postgres-container
       - rabbitmq-container
+    command: node _websocket_sala_aula.js
+    environment:
+      - SOCKET_PORT=8081
+
+  #NODE WEBSOCKET - SALA TRABALHO
+  nodewebsocket-sala-trabalho-container:
+    build:
+      context: .
+      dockerfile: docker/node24-websocket/Dockerfile.dev
+    env_file:
+      - .env
+      - .env.docker
+    volumes:
+      - .:/app
+      - nodemodules-project-volume:/app/node_modules
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+    networks:
+      - app-network
+    depends_on:
+      - postgres-container
+      - rabbitmq-container
+    command: node _websocket_sala_trabalho.js
+    environment:
+      - SOCKET_PORT=8082
 
   #NGINX
   nginx-container:

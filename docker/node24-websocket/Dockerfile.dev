@@ -6,10 +6,10 @@ WORKDIR /app
 
 # Copia arquivos necessários para instalar as dependencia node_modules EM TEMPO DE BUILD
 COPY package*.json ./
-COPY _websocket.js ./
+COPY _websocket*.js ./
 
 # Instala dependências + nodemon para "ouvir" as mudanças
 RUN npm install -g nodemon && npm install
 
-# Comando padrão ao iniciar o container
-ENTRYPOINT ["nodemon", "_websocket.js"]
+# Comando padrão ao iniciar o container (será sobrescrito no docker-compose)
+ENTRYPOINT ["nodemon"]

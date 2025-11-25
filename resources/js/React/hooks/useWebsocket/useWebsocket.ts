@@ -3,15 +3,19 @@ import {
     UseWebSocketOptions,
     UseWebSocketReturn,
     WebSocketStatus,
+    ChatRoom,
 } from "./websocket.types";
 
-
-const DEFAULT_WS_URL = import.meta.env.VITE_SOCKET_HOST ?? "ws://localhost:8081";
+const ROOM_PORTS: Record<ChatRoom, string> = {
+    sala_aula: "8081",
+    sala_trabalho: "8082",
+};
 
 export function useWebSocket(
-    { onOpen, onClose, onError, onMessage }: UseWebSocketOptions = {},
+    { room = "sala_aula", onOpen, onClose, onError, onMessage }: UseWebSocketOptions = {},
 ): UseWebSocketReturn {
     const socketRef = useRef<WebSocket | null>(null);
+    const currentRoomRef = useRef<ChatRoom>(room);
 
     const [status, setStatus] = useState<WebSocketStatus>(() =>
         typeof window === "undefined" || typeof WebSocket === "undefined"
@@ -26,7 +30,11 @@ export function useWebSocket(
             return;
         }
 
-        const socket = new WebSocket(DEFAULT_WS_URL);
+        currentRoomRef.current = room;
+        const port = ROOM_PORTS[room];
+        const wsUrl = `ws://localhost:${port}`;
+
+        const socket = new WebSocket(wsUrl);
         socketRef.current = socket;
 
         setStatus("connecting");
@@ -58,7 +66,7 @@ export function useWebSocket(
                 socket.close();
             }
         };
-    }, [onOpen, onClose, onError, onMessage]);
+    }, [room, onOpen, onClose, onError, onMessage]);
 
     const sendMessage = useCallback((message: string) => {
         const socket = socketRef.current;
@@ -86,5 +94,6 @@ export function useWebSocket(
         lastMessage,
         sendMessage,
         disconnect,
+        currentRoom: currentRoomRef.current,
     };
 }
